@@ -184,9 +184,9 @@ app_license = "mit"
 
 # Overriding Methods
 # ------------------------------
-override_whitelisted_methods = {
-	"frappe.utils.print_format.download_pdf": "frappe_fixes.utils.pdf.download_pdf",
-}
+# override_whitelisted_methods = {
+# 	"frappe.desk.doctype.event.event.get_events": "frappe_fixes.event.get_events"
+# }
 #
 # each overriding function accepts a `data` argument;
 # generated from the base implementation of the doctype dashboard,

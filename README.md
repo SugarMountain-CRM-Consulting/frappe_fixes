@@ -7,7 +7,25 @@ soon as the upstream version ships the fix.
 
 ---
 
-## Fix 1: Chrome PDF header race condition (`asyncio.InvalidStateError`)
+## Fix 1: Chrome PDF header race condition (`asyncio.InvalidStateError`) (REMOVED)
+
+**Removed 2026-12-05** — fixed natively upstream as of frappe **16.50.0**
+(commit `2075aec0f9`, "fix(pdf): fail clearly when chrome never delivers the
+pdf stream"). `Page.get_pdf_stream_id()` in
+`frappe/utils/pdf_generator/page.py` now does the same second
+`wait_for_event(response_future, timeout=30)` this patch added, and also
+raises a clear `RuntimeError` on timeout instead of `InvalidStateError`.
+16.49.0 still had the bug.
+
+Keeping the patch had become harmful:
+- It replaced core's improved `get_pdf_stream_id` with the older version,
+  which doesn't have the timeout check.
+- Its `download_pdf` override didn't accept the `style` and `settings`
+  parameters that core's `download_pdf` gained in frappe 16.53.0, so those
+  print settings were lost or the call failed.
+
+**Upstream issue:** https://github.com/frappe/frappe/issues/38869 (closed
+2026-11-23, fixed on `develop` and `version-16-hotfix`)
 
 ### Symptom
 
@@ -266,6 +284,6 @@ bench --site <your-site> migrate
 
 | Fix | Frappe versions affected |
 |---|---|
-| Fix 1: Chrome PDF race condition | v16 only |
+| Fix 1: Chrome PDF race condition | v16 up to 16.49.x (fixed natively in 16.50.0) — removed |
 | Fix 2: Sidebar preset filter encoding | v16 (exact version it was fixed natively is unconfirmed; already fixed on 16.51.1) — removed |
 | Fix 3: Notification bell dot indicator | v16 since the sidebar redesign (exact version it was fixed natively is unconfirmed; already fixed on 16.51.1) — removed |
